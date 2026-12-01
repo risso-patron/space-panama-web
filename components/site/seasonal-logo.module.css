@@ -15,12 +15,14 @@
 @media (prefers-reduced-motion: no-preference) {
   .particles i { animation: drift linear infinite; }
   .confetti i { animation-name: confettiDrift; }
-  .burst { animation: burst 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  .burst { animation: burst 4.2s ease-out infinite both; transform-box: fill-box; transform-origin: center; }
+  .trail { animation: trail 4.2s ease-out infinite both; }
   .crown { animation: crownIn .7s cubic-bezier(.3, .7, .3, 1.2) both; }
   .star { animation: twinkle 3s ease-in-out infinite; }
   .year { animation: yearIn .9s ease-out both; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .trail { opacity: 0; }
   .particles i:nth-child(odd) { top: 22%; }
   .particles i:nth-child(even) { top: 70%; }
 }
@@ -37,7 +39,9 @@
   50% { transform: translate(10px, 60px) rotate(220deg); }
   100% { transform: translate(-6px, 120px) rotate(480deg); opacity: 0; }
 }
-@keyframes burst { 0% { opacity: 0; scale: .2; } 25% { opacity: 1; scale: 1; } 70% { opacity: .9; } 100% { opacity: 0; scale: 1.15; } }
+/* One 4.2 s cycle: the rocket rises (0–20%), bursts (20–40%) and fades (40–70%), then rests until the next turn. */
+@keyframes trail { 0% { opacity: 0; stroke-dasharray: 0 40; } 5% { opacity: 1; } 20% { opacity: 1; stroke-dasharray: 40 0; } 26%, 100% { opacity: 0; } }
+@keyframes burst { 0%, 19% { opacity: 0; scale: .1; } 28% { opacity: 1; scale: 1; } 45% { opacity: .9; scale: 1.1; } 70%, 100% { opacity: 0; scale: 1.2; } }
 @keyframes crownIn { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: 0 0; } }
 @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .7; } }
 @keyframes yearIn { from { opacity: 0; } to { opacity: 1; } }

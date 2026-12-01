@@ -39,17 +39,30 @@ function Particles({ kind }: Readonly<{ kind: "snow" | "confetti" | "sparkle" }>
   );
 }
 
+const fireworks = [
+  { x: 22, y: 12, r: 10, c: "#e0bf8b", c2: "#fff3d6", d: 0, rise: 26 },
+  { x: 182, y: 12, r: 11, c: "#6f8fc4", c2: "#c9d9f2", d: .7, rise: 28 },
+  { x: 100, y: 10, r: 9, c: "#e2453c", c2: "#f3d9a8", d: 1.4, rise: 24 },
+  { x: 222, y: 26, r: 9, c: "#2f9e7a", c2: "#e0bf8b", d: 2.1, rise: 24 },
+  { x: 60, y: 16, r: 8, c: "#c9a3e8", c2: "#ffffff", d: 2.8, rise: 22 },
+  { x: 146, y: 18, r: 8, c: "#e0bf8b", c2: "#6f8fc4", d: 3.5, rise: 22 },
+];
+
 function NewYear() {
   return (
     <svg className={styles.overlay} viewBox="0 0 200 103" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="ny-gold" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff3d6" /><stop offset=".45" stopColor="#e0bf8b" /><stop offset="1" stopColor="#9c7a45" /></linearGradient>
       </defs>
-      {/* Two small fireworks above the logo. */}
-      {[{ x: 180, y: 12, c: "#e0bf8b", r: 10 }, { x: 214, y: 24, c: "#6f8fc4", r: 8 }].map((burst, index) => (
-        <g key={index} className={styles.burst} transform={`translate(${burst.x} ${burst.y})`} style={{ animationDelay: `${index * 1.1}s` }}>
-          {Array.from({ length: 10 }, (_, ray) => <line key={ray} x1="0" y1={burst.r * .35} x2="0" y2={burst.r} stroke={burst.c} strokeWidth="1.6" strokeLinecap="round" transform={`rotate(${ray * 36})`} />)}
-          <circle r="1.8" fill="#ffffff" />
+      {/* Fireworks around the logo: each rocket rises with a short trail, then bursts; they take turns. */}
+      {fireworks.map((fw, index) => (
+        <g key={index} transform={`translate(${fw.x} ${fw.y})`}>
+          <line className={styles.trail} x1="0" y1={fw.rise} x2="0" y2="0" stroke={fw.c} strokeOpacity=".7" strokeWidth="1.2" strokeLinecap="round" style={{ animationDelay: `${fw.d}s` }} />
+          <g className={styles.burst} style={{ animationDelay: `${fw.d}s` }}>
+            {Array.from({ length: 12 }, (_, ray) => <line key={ray} x1="0" y1={fw.r * .3} x2="0" y2={fw.r} stroke={ray % 2 ? fw.c2 : fw.c} strokeWidth="1.5" strokeLinecap="round" transform={`rotate(${ray * 30})`} />)}
+            {Array.from({ length: 6 }, (_, dot) => <circle key={dot} r=".9" cx={Math.cos(dot * Math.PI / 3 + .5) * fw.r * 1.25} cy={Math.sin(dot * Math.PI / 3 + .5) * fw.r * 1.25} fill="#fff3d6" />)}
+            <circle r="1.8" fill="#ffffff" />
+          </g>
         </g>
       ))}
       {/* Golden 2027 beside the logo. */}
