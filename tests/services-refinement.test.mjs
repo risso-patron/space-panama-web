@@ -213,6 +213,20 @@ test("Inner pages share an illustrated header; blog covers are original vector a
   assert.doesNotMatch(cover, /<image|next\/image|https?:\/\/(?!www\.w3)/, "Covers are drawn, not photos");
 });
 
+test("Christmas logo decoration turns itself on 1 Dec – 6 Jan and can be forced off or on", async () => {
+  const { isChristmasSeason } = await import("../lib/seasonal.ts");
+  const at = (m, d) => new Date(2026, m - 1, d, 12);
+  assert.equal(isChristmasSeason(at(11, 30), ""), false);
+  assert.equal(isChristmasSeason(at(12, 1), ""), true);
+  assert.equal(isChristmasSeason(at(12, 31), ""), true);
+  assert.equal(isChristmasSeason(at(1, 6), ""), true);
+  assert.equal(isChristmasSeason(at(1, 7), ""), false);
+  assert.equal(isChristmasSeason(at(12, 24), "off"), false);
+  assert.equal(isChristmasSeason(at(7, 1), "on"), true);
+  const css = readFileSync("components/site/seasonal-logo.module.css", "utf8");
+  assert.doesNotMatch(css, /infinite/, "No looping motion");
+});
+
 test("styles: brand frame is no longer a white rectangle, Don Ceviche has a backdrop and mobile event photos scroll-snap", () => {
   assert.doesNotMatch(css.match(/\.worldBrand[^{]*\{[^}]*\}/)?.[0] ?? "", /#fff\b/i);
   assert.match(css, /\.worldFrame \.worldBackdrop\b/, "backdrop needs frame-level specificity to beat .page img");
