@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import logo from "@/public/assets/space/logo.png";
 import { SiteNavigation } from "./site-navigation";
+import { SeasonalCredit, SeasonalLogo } from "./seasonal-logo";
 import { contact, navigation } from "@/lib/public-site";
 import styles from "./site-shell.module.css";
 
@@ -12,7 +13,7 @@ export function SiteShell({ children }: Readonly<{ children: React.ReactNode }>)
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link className={styles.brand} href="/" aria-label="Space Panamá, inicio">
-            <Image src={logo} alt="Space Panamá" preload sizes="(max-width: 700px) 116px, 148px" />
+            <SeasonalLogo><Image src={logo} alt="Space Panamá" preload sizes="(max-width: 700px) 116px, 148px" /></SeasonalLogo>
           </Link>
           <SiteNavigation />
           <Link className={styles.headerCta} href="/contacto">Hablemos</Link>
@@ -24,7 +25,7 @@ export function SiteShell({ children }: Readonly<{ children: React.ReactNode }>)
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <div className={styles.footerIntro}>
-            <Link className={styles.footerLogo} href="/" aria-label="Space Panamá, inicio"><Image src={logo} alt="Space Panamá" sizes="160px" /></Link>
+            <Link className={styles.footerLogo} href="/" aria-label="Space Panamá, inicio"><SeasonalLogo><Image src={logo} alt="Space Panamá" sizes="160px" /></SeasonalLogo></Link>
             <p className={styles.footerDescription}>Agencia creativa de marketing digital y organización de eventos, desde Ciudad de Panamá.</p>
           </div>
           <nav className={styles.footerNav} aria-label="Navegación del pie de página">
@@ -38,7 +39,7 @@ export function SiteShell({ children }: Readonly<{ children: React.ReactNode }>)
             <a href={contact.instagramHref} rel="me noopener">Instagram · {contact.instagram}</a>
           </div>
           <div className={styles.footerBottom}>
-            <span>Space Panamá · Ciudad de Panamá</span>
+            <span>Space Panamá · Ciudad de Panamá <SeasonalCredit className={styles.seasonalCredit} /></span>
             <Link href="/contacto">Conversemos sobre tu proyecto</Link>
           </div>
         </div>

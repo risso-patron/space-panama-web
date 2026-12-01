@@ -253,6 +253,7 @@ export const publicAssets = [
   ...brandCards.map((item) => item.src),
   ...digitalWork.map((item) => item.src),
   ...developerWork.images.map((image) => image.src),
+  "/assets/seasonal/santa.webp",
   ...socialPieces.map((item) => item.src),
   ...eventCases.flatMap((event) => event.images.map((image) => image.src)),
   ...heroesCampaign.map((item) => item.src),

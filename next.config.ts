@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
       { pathname: "/assets/casos/boda/*", search: "" },
       { pathname: "/assets/casos/xv/*", search: "" },
       { pathname: "/assets/casos/heroes/*", search: "" },
+      { pathname: "/assets/seasonal/*", search: "" },
       { pathname: "/_next/static/media/**", search: "" },
     ],
     remotePatterns: [],
