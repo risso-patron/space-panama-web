@@ -225,6 +225,7 @@ test("Christmas logo decoration turns itself on 1 Dec – 6 Jan and can be force
   assert.equal(isChristmasSeason(at(7, 1), "on"), true);
   const css = readFileSync("components/site/seasonal-logo.module.css", "utf8");
   assert.doesNotMatch(css, /infinite/, "No looping motion");
+  for (const [, duration] of css.matchAll(/animation: \w+ ([\d.]+)s/g)) assert.ok(Number(duration) + 1.3 <= 5, "Snow and Santa settle within 5 s");
 });
 
 test("styles: brand frame is no longer a white rectangle, Don Ceviche has a backdrop and mobile event photos scroll-snap", () => {
