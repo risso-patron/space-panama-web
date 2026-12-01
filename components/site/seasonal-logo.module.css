@@ -5,9 +5,6 @@
 .santa { position: absolute; z-index: 1; right: -24%; bottom: 2%; width: 27%; transform: rotate(-6deg); transform-origin: bottom center; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(23, 35, 59, .25)); }
 .santa img { display: block; width: 100%; height: auto; }
 
-/* Reyes: the three kings stand together at the right of the logo, feet on its baseline. */
-.kings { position: absolute; z-index: 1; right: -62%; bottom: 2%; width: 66%; height: auto; overflow: visible; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(23, 35, 59, .22)); }
-
 /* Falling particles: snow (Navidad), confetti (Año Nuevo), golden sparkles (Reyes).
    They drift gently and keep going; with reduced motion they stay still in place. */
 .particles { position: absolute; inset: -12% -4% 0; overflow: hidden; pointer-events: none; }
@@ -20,7 +17,7 @@
   .confetti i { animation-name: confettiDrift; }
   .burst { animation: burst 4.2s ease-out infinite both; transform-box: fill-box; transform-origin: center; }
   .trail { animation: trail 4.2s ease-out infinite both; }
-  .king { animation: crownIn .7s cubic-bezier(.3, .7, .3, 1.2) both; }
+  .crown { animation: crownIn .7s cubic-bezier(.3, .7, .3, 1.2) both; }
   .star { animation: twinkle 3s ease-in-out infinite; }
   .year { animation: yearIn .9s ease-out both; }
 }
