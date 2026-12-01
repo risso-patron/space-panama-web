@@ -213,19 +213,22 @@ test("Inner pages share an illustrated header; blog covers are original vector a
   assert.doesNotMatch(cover, /<image|next\/image|https?:\/\/(?!www\.w3)/, "Covers are drawn, not photos");
 });
 
-test("Christmas logo decoration turns itself on 1 Dec – 6 Jan and can be forced off or on", async () => {
-  const { isChristmasSeason } = await import("../lib/seasonal.ts");
+test("Seasonal logo: Navidad 1–30 Dec, Año Nuevo 31 Dec–2 Jan, Reyes 3–6 Jan; can be forced or switched off", async () => {
+  const { seasonFor } = await import("../lib/seasonal.ts");
   const at = (m, d) => new Date(2026, m - 1, d, 12);
-  assert.equal(isChristmasSeason(at(11, 30), ""), false);
-  assert.equal(isChristmasSeason(at(12, 1), ""), true);
-  assert.equal(isChristmasSeason(at(12, 31), ""), true);
-  assert.equal(isChristmasSeason(at(1, 6), ""), true);
-  assert.equal(isChristmasSeason(at(1, 7), ""), false);
-  assert.equal(isChristmasSeason(at(12, 24), "off"), false);
-  assert.equal(isChristmasSeason(at(7, 1), "on"), true);
+  assert.equal(seasonFor(at(11, 30), ""), null);
+  assert.equal(seasonFor(at(12, 1), ""), "navidad");
+  assert.equal(seasonFor(at(12, 30), ""), "navidad");
+  assert.equal(seasonFor(at(12, 31), ""), "anio-nuevo");
+  assert.equal(seasonFor(at(1, 2), ""), "anio-nuevo");
+  assert.equal(seasonFor(at(1, 3), ""), "reyes");
+  assert.equal(seasonFor(at(1, 6), ""), "reyes");
+  assert.equal(seasonFor(at(1, 7), ""), null);
+  assert.equal(seasonFor(at(12, 24), "off"), null);
+  assert.equal(seasonFor(at(7, 1), "reyes"), "reyes");
   const css = readFileSync("components/site/seasonal-logo.module.css", "utf8");
-  // Owner (2026-12-01): snow keeps falling; it must still stop for visitors who ask for reduced motion.
-  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.snow i \{ animation:/);
+  const gated = css.slice(css.indexOf("@media (prefers-reduced-motion: no-preference)"), css.indexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.doesNotMatch(css.replace(gated, ""), /animation:/, "Every animation stops with reduced motion");
   assert.match(readFileSync("components/site/seasonal-logo.tsx", "utf8"), /Vecteezy\.com/, "Free-license attribution is shown");
 });
 

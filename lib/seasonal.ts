@@ -1,13 +1,28 @@
-// Seasonal decoration for the Space logo (owner, 2026-12-01: Christmas hat + snow, removable).
-// It turns itself on and off by date; to switch it off early, set NEXT_PUBLIC_SEASONAL_LOGO=off in Vercel
-// (or "on" to preview it outside the season) and redeploy. To remove it for good, delete <SeasonalLogo>.
-export const christmasSeason = { from: { month: 12, day: 1 }, to: { month: 1, day: 6 } } as const;
+// Seasonal decoration for the Space logo (owner and Dario, 2026-12-01). Each season turns itself on and off by
+// the visitor's date. NEXT_PUBLIC_SEASONAL_LOGO overrides it in Vercel: "off" hides it, or a season id
+// ("navidad", "anio-nuevo", "reyes") forces that one for a preview. To remove it for good, delete <SeasonalLogo>.
+export type Season = "navidad" | "anio-nuevo" | "reyes";
 
-export function isChristmasSeason(date: Date, override = process.env.NEXT_PUBLIC_SEASONAL_LOGO) {
-  if (override === "off") return false;
-  if (override === "on") return true;
-  const month = date.getMonth() + 1;
-  const day = date.getDate();
-  const { from, to } = christmasSeason;
-  return (month === from.month && day >= from.day) || (month === to.month && day <= to.day);
+// month/day ranges, inclusive. Navidad 1–30 Dec · Año Nuevo 31 Dec–2 Jan · Reyes 3–6 Jan.
+export const seasons: readonly { id: Season; from: [number, number]; to: [number, number] }[] = [
+  { id: "navidad", from: [12, 1], to: [12, 30] },
+  { id: "anio-nuevo", from: [12, 31], to: [1, 2] },
+  { id: "reyes", from: [1, 3], to: [1, 6] },
+];
+
+const key = (month: number, day: number) => month * 100 + day;
+
+export function seasonFor(date: Date, override = process.env.NEXT_PUBLIC_SEASONAL_LOGO): Season | null {
+  if (override === "off") return null;
+  if (override && seasons.some(season => season.id === override)) return override as Season;
+  const today = key(date.getMonth() + 1, date.getDate());
+  for (const season of seasons) {
+    const from = key(...season.from), to = key(...season.to);
+    const inRange = from <= to ? today >= from && today <= to : today >= from || today <= to;
+    if (inRange) return season.id;
+  }
+  return null;
 }
+
+// Kept for compatibility with earlier checks.
+export const isChristmasSeason = (date: Date, override?: string) => seasonFor(date, override) === "navidad";
