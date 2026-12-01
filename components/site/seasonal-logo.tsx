@@ -8,7 +8,7 @@ import styles from "./seasonal-logo.module.css";
 // Seasonal decoration for the Space logo (owner and Dario, 2026-12-01):
 // · Navidad: Santa Claus standing against the logo, snow falling.
 // · Año Nuevo 2027: golden "2027" beside the logo, small fireworks and confetti.
-// · Reyes: three crowns resting on the logo and the guiding star, golden sparkles.
+// · Reyes: three crowns resting on the logo (cartoon style like Santa), the guiding star, golden sparkles.
 // Decorative only (aria-hidden). Decided in the visitor's browser, so a static build never freezes it.
 // Santa illustration: Vecteezy.com (free license; credit in the footer while it shows). New Year and Reyes are
 // original vector drawings.
@@ -74,27 +74,44 @@ function NewYear() {
   );
 }
 
+// Reyes: three crowns resting on the logo, drawn in the same cartoon style as the Christmas Santa
+// (bold dark outline, flat gold with a highlight and a shadow band), plus the guiding star.
+const crowns = [{ x: 60, y: 13, r: -14, gem: "#e2453c" }, { x: 100, y: 10, r: 0, gem: "#2f9e7a" }, { x: 140, y: 12, r: 12, gem: "#3b598d" }];
+
 function Reyes() {
-  // Three crowns along the top of the logo's ellipse, each with its own gem colour.
-  const crowns = [{ x: 60, y: 13, r: -14, gem: "#e2453c" }, { x: 100, y: 10, r: 0, gem: "#2f9e7a" }, { x: 140, y: 12, r: 12, gem: "#3b598d" }];
+  const ink = { stroke: "#1d2330", strokeWidth: 1.3, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
   return (
     <svg className={styles.overlay} viewBox="0 0 200 103" aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id="ry-gold" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff3d6" /><stop offset=".5" stopColor="#e0bf8b" /><stop offset="1" stopColor="#a8823f" /></linearGradient>
+        <linearGradient id="ry-gold" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ffe08a" /><stop offset=".55" stopColor="#f2b934" /><stop offset="1" stopColor="#d48d1c" /></linearGradient>
         <radialGradient id="ry-glow"><stop stopColor="#fff3d6" stopOpacity=".9" /><stop offset="1" stopColor="#fff3d6" stopOpacity="0" /></radialGradient>
+        <radialGradient id="ry-gem" cx="35%" cy="30%" r="70%"><stop stopColor="#ffffff" stopOpacity=".85" /><stop offset=".35" stopColor="#ffffff" stopOpacity="0" /></radialGradient>
       </defs>
       {crowns.map((crown, index) => (
         <g key={index} className={styles.crown} transform={`translate(${crown.x} ${crown.y}) rotate(${crown.r})`} style={{ animationDelay: `${index * .2}s` }}>
-          <path d="M-11 6 L-13 -8 L-6 -2 L0 -11 L6 -2 L13 -8 L11 6 Z" fill="url(#ry-gold)" stroke="#8a6a32" strokeWidth=".7" strokeLinejoin="round" />
-          <rect x="-11.5" y="5" width="23" height="4.5" rx="1.5" fill="url(#ry-gold)" stroke="#8a6a32" strokeWidth=".6" />
-          <circle cx="0" cy="1" r="2.3" fill={crown.gem} />
-          <circle cx="-13" cy="-9" r="1.4" fill="#fff3d6" /><circle cx="0" cy="-12" r="1.6" fill="#fff3d6" /><circle cx="13" cy="-9" r="1.4" fill="#fff3d6" />
+          {/* crown body with points */}
+          <path d="M-11 6 L-13.5 -8 L-6 -2 L0 -12 L6 -2 L13.5 -8 L11 6 Z" fill="url(#ry-gold)" {...ink} />
+          {/* highlight on the left, shadow on the right (cartoon shading) */}
+          <path d="M-10 4 L-11.5 -5 L-7 -1.5 Z" fill="#fff6cf" fillOpacity=".8" />
+          <path d="M6 -2 L13.5 -8 L11 6 L7 6 Z" fill="#b9741a" fillOpacity=".35" />
+          {/* band */}
+          <rect x="-12" y="5" width="24" height="5" rx="1.8" fill="url(#ry-gold)" {...ink} />
+          <path d="M-10 7.5 H10" stroke="#b9741a" strokeOpacity=".45" strokeWidth="1" />
+          {/* gems */}
+          <circle cx="0" cy="1" r="2.6" fill={crown.gem} {...ink} strokeWidth="1" />
+          <circle cx="0" cy="1" r="2.6" fill="url(#ry-gem)" />
+          <circle cx="-6.5" cy="7.5" r="1.2" fill="#e2453c" stroke="#1d2330" strokeWidth=".6" />
+          <circle cx="6.5" cy="7.5" r="1.2" fill="#3b598d" stroke="#1d2330" strokeWidth=".6" />
+          {/* pearls on the points */}
+          <circle cx="-13.5" cy="-9" r="1.7" fill="#fffaf0" stroke="#1d2330" strokeWidth=".8" />
+          <circle cx="0" cy="-13" r="1.9" fill="#fffaf0" stroke="#1d2330" strokeWidth=".8" />
+          <circle cx="13.5" cy="-9" r="1.7" fill="#fffaf0" stroke="#1d2330" strokeWidth=".8" />
         </g>
       ))}
-      {/* The guiding star. */}
+      {/* The guiding star, same outline style. */}
       <g className={styles.star} transform="translate(212 14)">
         <circle r="16" fill="url(#ry-glow)" />
-        <path d="M0 -11 L2.6 -2.6 L11 0 L2.6 2.6 L0 11 L-2.6 2.6 L-11 0 L-2.6 -2.6 Z" fill="url(#ry-gold)" stroke="#a8823f" strokeWidth=".5" />
+        <path d="M0 -11 L2.6 -2.6 L11 0 L2.6 2.6 L0 11 L-2.6 2.6 L-11 0 L-2.6 -2.6 Z" fill="url(#ry-gold)" {...ink} strokeWidth="1" />
         <path d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2 Z" fill="#ffffff" transform="rotate(45)" />
         <path d="M-2 10 Q-10 26 -22 40" stroke="#e0bf8b" strokeOpacity=".55" strokeWidth="1.4" fill="none" strokeLinecap="round" />
       </g>
