@@ -224,8 +224,9 @@ test("Christmas logo decoration turns itself on 1 Dec – 6 Jan and can be force
   assert.equal(isChristmasSeason(at(12, 24), "off"), false);
   assert.equal(isChristmasSeason(at(7, 1), "on"), true);
   const css = readFileSync("components/site/seasonal-logo.module.css", "utf8");
-  assert.doesNotMatch(css, /infinite/, "No looping motion");
-  for (const [, duration] of css.matchAll(/animation: \w+ ([\d.]+)s/g)) assert.ok(Number(duration) + 1.3 <= 5, "Snow and Santa settle within 5 s");
+  // Owner (2026-12-01): snow keeps falling; it must still stop for visitors who ask for reduced motion.
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.snow i \{ animation:/);
+  assert.match(readFileSync("components/site/seasonal-logo.tsx", "utf8"), /Vecteezy\.com/, "Free-license attribution is shown");
 });
 
 test("styles: brand frame is no longer a white rectangle, Don Ceviche has a backdrop and mobile event photos scroll-snap", () => {

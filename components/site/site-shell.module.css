@@ -323,3 +323,6 @@
     scroll-behavior: auto;
   }
 }
+
+.seasonalCredit { margin-left: .75rem; color: var(--site-muted); font-size: .75rem; }
+.seasonalCredit a { color: inherit; text-decoration: underline; }

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import logo from "@/public/assets/space/logo.png";
 import { SiteNavigation } from "./site-navigation";
-import { SeasonalLogo } from "./seasonal-logo";
+import { SeasonalCredit, SeasonalLogo } from "./seasonal-logo";
 import { contact, navigation } from "@/lib/public-site";
 import styles from "./site-shell.module.css";
 
@@ -39,7 +39,7 @@ export function SiteShell({ children }: Readonly<{ children: React.ReactNode }>)
             <a href={contact.instagramHref} rel="me noopener">Instagram · {contact.instagram}</a>
           </div>
           <div className={styles.footerBottom}>
-            <span>Space Panamá · Ciudad de Panamá</span>
+            <span>Space Panamá · Ciudad de Panamá <SeasonalCredit className={styles.seasonalCredit} /></span>
             <Link href="/contacto">Conversemos sobre tu proyecto</Link>
           </div>
         </div>

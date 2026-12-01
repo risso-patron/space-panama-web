@@ -1,16 +1,21 @@
 .wrap { position: relative; display: block; width: 100%; }
-.layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.santa { filter: drop-shadow(0 2px 2px rgba(23, 35, 59, .25)); }
-/* Snow falls gently and settles; the whole entrance ends before 5 s, so no pause control is needed (WCAG 2.2.2).
-   With reduced motion everything is shown in place, still. */
+/* Santa stands at the right of the logo, feet on its baseline, leaning a little towards it. */
+.santa { position: absolute; z-index: 1; right: -24%; bottom: 2%; width: 27%; transform: rotate(-6deg); transform-origin: bottom center; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(23, 35, 59, .25)); }
+.santa img { display: block; width: 100%; height: auto; }
+/* Snow drifts down over the logo area, gently, without stopping. Reduced motion: still flakes in place. */
+.snow { position: absolute; inset: -12% -4% 0; overflow: hidden; pointer-events: none; }
+.snow i { position: absolute; top: -8%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff 0 25%, #c9d9f2 70%, #8ea6d1); box-shadow: 0 0 0 1px rgba(111, 143, 196, .35), 0 0 4px rgba(111, 143, 196, .6); opacity: .95; }
 @media (prefers-reduced-motion: no-preference) {
-  .flake { animation: snowFall 3.2s cubic-bezier(.25, .6, .35, 1) both; }
-  .santa { animation: santaIn .8s ease-out .2s both; }
+  .snow i { animation: snowDrift linear infinite; }
 }
-@keyframes snowFall {
-  0% { opacity: 0; transform: translate(-4px, -34px) rotate(-40deg); }
-  15% { opacity: 1; }
-  50% { transform: translate(3px, -14px) rotate(20deg); }
-  100% { opacity: 1; transform: translate(0, 0) rotate(0); }
+@media (prefers-reduced-motion: reduce) {
+  .snow i:nth-child(odd) { top: 22%; }
+  .snow i:nth-child(even) { top: 70%; }
 }
-@keyframes santaIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes snowDrift {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: .95; }
+  50% { transform: translate(8px, 60px); }
+  90% { opacity: .9; }
+  100% { transform: translate(-4px, 120px); opacity: 0; }
+}
