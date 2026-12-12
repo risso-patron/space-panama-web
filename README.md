@@ -62,23 +62,26 @@ Base inicial independiente para la nueva web de **Space Panamá**. Este proyecto
 
 ```txt
 app/
-  page.tsx                 # Página principal server-rendered
-  layout.tsx               # Metadata y layout raíz
+  layout.tsx               # Metadata raíz, shell del sitio y analítica (Vercel, sin cookies)
+  page.tsx                 # Inicio + JSON-LD del negocio (ProfessionalService)
+  servicios/ trabajo/ nosotros/ contacto/ blog/   # Páginas públicas (estáticas)
+  sitemap.ts robots.ts icon.png apple-icon.png
   api/
-    health/route.ts        # Estado de servicio y adaptadores
-    content/route.ts       # API de contenido estático
-    contact/route.ts       # Submit de contacto con adapter in-memory
+    health/route.ts        # Estado del servicio (monitor de disponibilidad)
+    content/route.ts       # Contenido público en JSON (lo usa scripts/smoke.mjs)
 components/
-  hero.tsx
-  manifesto.tsx
-  selected-work.tsx
+  site/                    # Shell, navegación, Inicio y piezas de cada página (CSS Modules)
+  seo/json-ld.tsx          # <script type="application/ld+json"> con escape de `<`
 lib/
-  space-content.ts         # Capa de contenido tipada
-  adapters/
-    content-adapter.ts     # Adapter static y frontera futura Supabase
-    contact-adapter.ts     # Adapter memory y frontera futura Supabase
-    supabase-boundary.ts   # Nota/config placeholder para futura conexión
+  public-site.ts           # Contenido publicado y lista blanca de medios (`publicAssets`)
+  blog.ts                  # Artículos del blog
+  seasonal.ts              # Decoraciones de temporada del logo
+  seo/legacy-redirects.ts  # URLs del WordPress anterior → páginas nuevas (308)
+  seo/organization.ts      # Datos estructurados del negocio
+proxy.ts                   # Solo sirve los /assets/ de la lista blanca
 ```
+
+Contacto: solo canales directos (correo, teléfono, WhatsApp, Instagram). No hay formulario ni endpoint que reciba datos; si se agrega uno, necesita envío (p. ej. Resend), anti-spam (Turnstile/BotID) y rate limit antes de publicarse.
 
 ## Variables de entorno
 
@@ -86,8 +89,6 @@ Copia `.env.example` a `.env.local` si necesitas sobreescribir valores locales.
 
 ```env
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
-SPACE_CONTENT_ADAPTER=static
-SPACE_CONTACT_ADAPTER=memory
 ```
 
 Placeholders reservados para un gate futuro, sin credenciales reales:
