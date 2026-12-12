@@ -8,6 +8,7 @@ import { SiteContactCallout } from "@/components/site/site-page";
 import pages from "@/components/site/site-pages.module.css";
 import { PageHero } from "@/components/site/page-hero";
 import { BlogCover } from "@/components/site/hero-visuals";
+import { JsonLd } from "@/components/seo/json-ld";
 import styles from "@/components/site/blog.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -38,7 +39,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <main className={pages.page} id="main-content" aria-labelledby="page-title">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={jsonLd} />
       <article>
         <PageHero eyebrow={<span className={styles.crumbs}><Link href="/blog">Blog</Link><span aria-hidden="true">/</span><span>{post.category}</span></span>}
           title={post.title} description={post.description} compact
