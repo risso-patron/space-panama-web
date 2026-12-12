@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { contact, navigation, selectedWork, archiveWork, homeMethod, serviceGroups, weddingImages, publicAssets } from "../lib/public-site.ts";
 import { getSiteUrl } from "../lib/site-url.ts";
-import { POST } from "../app/api/contact/route.ts";
 
 const originalEnvironment = { ...process.env };
 
@@ -179,24 +178,13 @@ test("primary text and action color pairs meet AA normal-text contrast", () => {
   }
 });
 
-function request(body, headers = { "content-type": "application/json" }) {
-  return new Request("http://localhost/api/contact", { method: "POST", body, headers });
-}
-
-test("contact endpoint never accepts or stores a message", async () => {
-  assert.equal((await POST(request("hello", { "content-type": "text/plain" }))).status, 415);
-  assert.equal((await POST(request("{"))).status, 400);
-  assert.equal((await POST(request(JSON.stringify({})))).status, 422);
-  assert.equal((await POST(request(JSON.stringify({ name: "QA", email: "invalid", message: "Test" })))).status, 422);
-  assert.equal((await POST(request("x".repeat(16385)))).status, 413);
-  assert.equal((await POST(request("{}", { "content-type": "application/json", "content-length": "20000" }))).status, 413);
-  const response = await POST(request(JSON.stringify({ name: "Synthetic QA", email: "qa@example.invalid", message: "Synthetic test; do not send or store." })));
-  assert.equal(response.status, 503);
-  assert.equal(response.headers.get("cache-control"), "no-store");
-  const result = await response.json();
-  assert.ok(result.error);
-  assert.equal(result.id, undefined);
-  assert.equal(result.success, undefined);
+test("contact is direct channels only: no endpoint receives or stores visitor data", () => {
+  // The old /api/contact always answered 503. A real form needs delivery, anti-spam and rate limiting first.
+  assert.ok(!existsSync("app/api/contact"), "No dormant contact endpoint");
+  assert.ok(!existsSync("lib/adapters"), "No unused lead-storage adapters");
+  const page = readFileSync("app/contacto/page.tsx", "utf8");
+  assert.doesNotMatch(page, /<form\b|fetch\(/);
+  for (const key of ["emailHref", "phoneHref", "whatsappHref", "instagramHref"]) assert.match(page, new RegExp(`contact\\.${key}`), key);
 });
 
 test("legacy WordPress URLs redirect permanently to pages that exist, without chains or duplicates", async () => {
