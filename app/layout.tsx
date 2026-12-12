@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { getSiteUrl } from "@/lib/site-url";
 import { SiteShell } from "@/components/site/site-shell";
 import "./globals.css";
@@ -34,7 +36,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es">
-      <body><SiteShell>{children}</SiteShell></body>
+      <body>
+        <SiteShell>{children}</SiteShell>
+        {/* Cookieless, privacy-friendly measurement (no consent banner needed). Active only on Vercel deployments. */}
+        <Analytics />
+        <SpeedInsights />
+      </body>
     </html>
   );
 }

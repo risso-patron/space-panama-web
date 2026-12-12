@@ -231,3 +231,13 @@ test("home describes the business with schema.org data built only from published
   assert.doesNotMatch(JSON.stringify(data), /streetAddress|openingHours|aggregateRating/, "No unpublished claims");
   assert.match(readFileSync("app/page.tsx", "utf8"), /<JsonLd data=\{buildOrganizationJsonLd\(getSiteUrl\(\), contact\)\} \/>/);
 });
+
+test("cookieless Vercel analytics and Speed Insights load once, from the root layout", () => {
+  const layout = readFileSync("app/layout.tsx", "utf8");
+  assert.match(layout, /from "@vercel\/analytics\/next"/);
+  assert.match(layout, /from "@vercel\/speed-insights\/next"/);
+  assert.equal(layout.match(/<Analytics \/>/g)?.length, 1);
+  assert.equal(layout.match(/<SpeedInsights \/>/g)?.length, 1);
+  const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+  assert.ok(pkg.dependencies["@vercel/analytics"] && pkg.dependencies["@vercel/speed-insights"]);
+});
