@@ -198,3 +198,36 @@ test("contact endpoint never accepts or stores a message", async () => {
   assert.equal(result.id, undefined);
   assert.equal(result.success, undefined);
 });
+
+test("legacy WordPress URLs redirect permanently to pages that exist, without chains or duplicates", async () => {
+  const { legacyRedirects } = await import("../lib/seo/legacy-redirects.ts");
+  const { blogPosts } = await import("../lib/blog.ts");
+  const config = readFileSync("next.config.ts", "utf8");
+  assert.match(config, /return \[\.\.\.legacyRedirects\]/, "next.config.ts serves the shared list");
+  const sources = legacyRedirects.map((item) => item.source);
+  assert.equal(new Set(sources).size, sources.length, "No duplicated sources");
+  const pages = new Set(["/servicios", "/nosotros", "/contacto", "/blog", "/sitemap.xml", ...blogPosts.map((post) => `/blog/${post.slug}`)]);
+  for (const { source, destination, permanent } of legacyRedirects) {
+    assert.equal(permanent, true, source);
+    assert.match(source, /^\/[a-z0-9.-]+$/, `${source}: no trailing slash; Next.js normalizes it first`);
+    assert.ok(pages.has(destination.split("#")[0]), `${source} → ${destination}`);
+    assert.ok(!sources.includes(destination.split("#")[0]), `${source}: redirect chain`);
+  }
+  for (const legacy of ["/noticias", "/contact", "/about-us", "/services", "/el-futuro-del-seo-en-2025-tendencias-clave-y-estrategias-para-dominar"]) {
+    assert.ok(sources.includes(legacy), `${legacy} was a public WordPress URL`);
+  }
+});
+
+test("home describes the business with schema.org data built only from published contact facts", async () => {
+  const { buildOrganizationJsonLd } = await import("../lib/seo/organization.ts");
+  const data = buildOrganizationJsonLd(new URL("https://www.spaceventos.com"), contact);
+  assert.equal(data["@type"], "ProfessionalService");
+  assert.equal(data.url, "https://www.spaceventos.com/");
+  assert.equal(data.email, contact.email);
+  assert.equal(data.telephone, "+50767847093");
+  assert.deepEqual(data.sameAs, [contact.instagramHref]);
+  assert.equal(data.logo, "https://www.spaceventos.com/assets/space/logo.png");
+  assert.ok(publicAssets.includes("/assets/space/logo.png") && publicAssets.includes("/assets/space/social-card.jpg"));
+  assert.doesNotMatch(JSON.stringify(data), /streetAddress|openingHours|aggregateRating/, "No unpublished claims");
+  assert.match(readFileSync("app/page.tsx", "utf8"), /<JsonLd data=\{buildOrganizationJsonLd\(getSiteUrl\(\), contact\)\} \/>/);
+});

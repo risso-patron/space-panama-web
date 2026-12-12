@@ -185,7 +185,7 @@ test("Trabajo is ordered by world with featured cases, a filter that never hides
 
 test("Blog: the owner's three articles with SEO metadata, structured data, sitemap entries and redirects from WordPress", async () => {
   const { blogPosts, readingMinutes } = await import("../lib/blog.ts");
-  const config = readFileSync("next.config.ts", "utf8");
+  const { legacyRedirects } = await import("../lib/seo/legacy-redirects.ts");
   const sitemap = readFileSync("app/sitemap.ts", "utf8");
   const postPage = readFileSync("app/blog/[slug]/page.tsx", "utf8");
   assert.equal(blogPosts.length, 3);
@@ -194,11 +194,12 @@ test("Blog: the owner's three articles with SEO metadata, structured data, sitem
     assert.ok(post.title.length <= 75, `${post.slug}: title too long for search results`);
     assert.ok(post.description.length >= 110 && post.description.length <= 165, `${post.slug}: description length ${post.description.length}`);
     assert.ok(readingMinutes(post) >= 1);
-    assert.ok(config.includes(`source: "${post.legacyPath}", destination: "/blog/${post.slug}", permanent: true`), post.legacyPath);
+    assert.ok(legacyRedirects.some(item => item.source === post.legacyPath && item.destination === `/blog/${post.slug}` && item.permanent), post.legacyPath);
     assert.doesNotMatch(JSON.stringify(post.blocks), /[\u{1F300}-\u{1FAFF}\u2705]/u, "No emojis in the article body");
   }
   assert.match(sitemap, /blogPosts\.map/);
   assert.match(postPage, /"@type": "BlogPosting"/);
+  assert.match(postPage, /<JsonLd data=\{jsonLd\} \/>/);
   assert.match(postPage, /dynamicParams = false/);
 });
 
