@@ -229,3 +229,23 @@ test("cookieless Vercel analytics and Speed Insights load once, from the root la
   const pkg = JSON.parse(readFileSync("package.json", "utf8"));
   assert.ok(pkg.dependencies["@vercel/analytics"] && pkg.dependencies["@vercel/speed-insights"]);
 });
+
+test("content security policy blocks third-party origins and framing without breaking static rendering", async () => {
+  const { buildContentSecurityPolicy } = await import("../lib/security/content-security-policy.ts");
+  const prod = buildContentSecurityPolicy({ isDev: false });
+  const dev = buildContentSecurityPolicy({ isDev: true });
+  const directive = (policy, name) => policy.split("; ").find((part) => part.startsWith(`${name} `) || part === name);
+
+  assert.equal(directive(prod, "default-src"), "default-src 'self'");
+  assert.equal(directive(prod, "object-src"), "object-src 'none'");
+  assert.equal(directive(prod, "frame-ancestors"), "frame-ancestors 'none'");
+  assert.equal(directive(prod, "base-uri"), "base-uri 'self'");
+  assert.equal(directive(prod, "form-action"), "form-action 'self'");
+  assert.ok(directive(prod, "upgrade-insecure-requests"), "production upgrades insecure requests");
+  assert.doesNotMatch(prod, /unsafe-eval/, "no eval in production");
+  assert.match(directive(dev, "script-src"), /'unsafe-eval'/, "dev keeps React debugging working");
+  assert.doesNotMatch(prod, /https?:|\*/, "no third-party origin or wildcard is allowed by accident");
+
+  const config = readFileSync("next.config.ts", "utf8");
+  assert.match(config, /key: "Content-Security-Policy", value: contentSecurityPolicy/);
+});

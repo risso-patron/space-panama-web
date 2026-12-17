@@ -2,8 +2,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
 import { legacyRedirects } from "./lib/seo/legacy-redirects";
+import { buildContentSecurityPolicy } from "./lib/security/content-security-policy";
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
+const contentSecurityPolicy = buildContentSecurityPolicy({ isDev: process.env.NODE_ENV === "development" });
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -43,6 +45,7 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
+          { key: "Content-Security-Policy", value: contentSecurityPolicy },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
